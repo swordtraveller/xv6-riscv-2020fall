@@ -105,3 +105,25 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+// 实现可以参考 sys_pause
+uint64
+sys_sleep(void)
+{
+  uint xticks;
+
+  // 用户指定的 ticks 数
+  int uticks;
+  // 取用户态传的第 0 个参数值写到变量 uticks
+  argint(0, &uticks);
+  // 取 ticks 前，要先加锁
+  acquire(&tickslock);
+  // 取 ticks
+  xticks = ticks;
+  while(ticks - xticks < uticks) {
+    sleep(&ticks, &tickslock);
+  }
+  // 用后释放锁
+  release(&tickslock);
+  return 0;
+}
