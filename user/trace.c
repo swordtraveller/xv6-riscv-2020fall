@@ -67,12 +67,14 @@ main(int argc, char *argv[])
     break;
   }
 
-  fprintf(1, "%s\n", argv[2]);
-  fprintf(1, "%s\n", argv[3]);
-  fprintf(1, "%s\n", argv[4]);
+  if (trace(mask) < 0) {
+    fprintf(2, "trace %s failed\n", argv[1]);
+  }
+
   // int exec(const char*, char**);
-  int result = exec(argv[2], argv + 2);
-  fprintf(1, "运行结果%d\n", result);
+  if (exec(argv[2], argv + 2) < 0) {
+    fprintf(2, "exec %s failed\n", argv[2]);
+  }
 
   exit(0);
 }

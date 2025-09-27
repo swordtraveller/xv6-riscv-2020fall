@@ -130,6 +130,33 @@ static uint64 (*syscalls[])(void) = {
 [SYS_trace]   sys_trace,
 };
 
+// syscall.h starts from 1
+// syscall_names[] index starts from 0
+static char* syscall_names[] = {
+  "fork",
+  "exit",
+  "wait",
+  "pipe",
+  "read",
+  "kill",
+  "exec",
+  "fstat",
+  "chdir",
+  "dup",
+  "getpid",
+  "sbrk",
+  "pause",
+  "uptime",
+  "open",
+  "write",
+  "mknod",
+  "unlink",
+  "link",
+  "mkdir",
+  "close",
+  "trace",
+};
+
 void
 syscall(void)
 {
@@ -140,7 +167,25 @@ syscall(void)
   if(num > 0 && num < NELEM(syscalls) && syscalls[num]) {
     // Use num to lookup the system call function for num, call it,
     // and store its return value in p->trapframe->a0
+
+    // if mask matches syscall number
+    // printf("syscall %d, trace %d\n", num, trace_syscall_no);
+
+    // DEC 32 => BIN 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00100000
+    // DEC 2147483647 => BIN 00000000 00000000 00000000 00000000 01111111 11111111 11111111 11111111
+
+    // since we should print return-value, so we must execute before printf()
     p->trapframe->a0 = syscalls[num]();
+    if ((p->mask) & (1 << num)) {
+      // TODO 同步有问题，需要将来解决
+      // trace 2147483647 grep hello README
+      // 报错 syscall panic: acquire
+      // 此处加打印语句可临时性缓解问题，抑制上述报错
+      printf("\r");
+      int idx = num - 1;
+      printf("%d: syscall %s -> %ld\n",
+              p->pid, syscall_names[idx], p->trapframe->a0);
+    }
   } else {
     printf("%d %s: unknown sys call %d\n",
             p->pid, p->name, num);
