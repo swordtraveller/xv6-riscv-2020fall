@@ -40,22 +40,22 @@ parse_nonneg_int(const char *input, int *output)
 int
 main(int argc, char *argv[])
 {
-  // sleep is argv[0]
-  // 10 is argv[1]
-  int ticks = 0;
-
+  // trace 32 grep will README
+  // trace is argv[0]
+  // 32 is argv[1]
   if (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)
   {
-    fprintf(1, "usage: sleep <ticks>\nexample: sleep 10\n");
+    fprintf(1, "usage: trace <syscall_mask> <command>\nexample: trace 32 grep will README\n");
     exit(0);
   }
 
-  int err = parse_nonneg_int(argv[1], &ticks);
+  int mask = 0;
+
+  int err = parse_nonneg_int(argv[1], &mask);
   switch (err)
   {
   case 0:
-    trace(ticks);
-    exit(0);
+    trace(mask);
     break;
   case -2:
     fprintf(2, "参数%s溢出\n", argv[1]);
@@ -66,4 +66,13 @@ main(int argc, char *argv[])
     exit(1);
     break;
   }
+
+  fprintf(1, "%s\n", argv[2]);
+  fprintf(1, "%s\n", argv[3]);
+  fprintf(1, "%s\n", argv[4]);
+  // int exec(const char*, char**);
+  int result = exec(argv[2], argv + 2);
+  fprintf(1, "运行结果%d\n", result);
+
+  exit(0);
 }
