@@ -484,3 +484,8 @@ ismapped(pagetable_t pagetable, uint64 va)
   }
   return 0;
 }
+
+void vmprint(pagetable_t pagetable)
+{
+  // do nothing
+}
