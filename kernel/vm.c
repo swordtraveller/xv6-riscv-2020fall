@@ -485,7 +485,48 @@ ismapped(pagetable_t pagetable, uint64 va)
   return 0;
 }
 
+int
+isPTEvalid(pte_t pte)
+{
+  return pte & PTE_V;
+}
+
+void
+dfs(pagetable_t pagetable, int depth)
+{
+  // xv6 book:
+  // The root of the tree is a 4096-byte page-table page that contains 512 PTEs,
+  // which contain the physical addresses for page-table pages in the next level of the tree.
+  for (int i = 0; i < 512; i++) {
+    pte_t pte = pagetable[i];
+    // xv6 book:
+    // PTE_V indicates whether the PTE is present:
+    // if it is not set, a reference to the page causes an exception (i.e. is not allowed).
+    if (isPTEvalid(pte)) {
+      for (int j = 0; j < depth - 1; j++) {
+        printf(".. ");
+      }
+      printf("..");
+      uint64 pa = PTE2PA(pte);
+      // PRINT .. .. ..0: pte 0x0000000021fdac1f pa 0x0000000087f6b000
+      // %lx is better than %p here
+      printf("%d: pte %lx pa %lx\n", i, pte, pa);
+      if (depth > 2) {
+        continue;
+      } else {
+        dfs((pagetable_t) pa, depth + 1);
+      }
+    }
+  }
+}
+
+void vm_root_address_print(pagetable_t pagetable) {
+  // PRINT: page table 0x0000000087f6e000
+  printf("page table %p\n", pagetable);
+}
+
 void vmprint(pagetable_t pagetable)
 {
-  // do nothing
+  vm_root_address_print(pagetable);
+  dfs(pagetable, 1);
 }
